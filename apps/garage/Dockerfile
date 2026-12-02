@@ -1,5 +1,5 @@
 # Garage, Homeloom's S3 store, on Alpine so it can set itself up on start (see entrypoint.sh).
-FROM dxflrs/garage:v2.5.0 AS garage
+FROM dxflrs/garage:v2.6.0 AS garage
 
 FROM alpine:3.24
 COPY --from=garage /garage /usr/local/bin/garage
