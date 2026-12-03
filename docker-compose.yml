@@ -133,7 +133,8 @@ services:
       start_period: 20s
 
   homeloom-postgres:
-    image: postgres:18-alpine
+    # Pin to 18: a move to 19 needs pg_upgrade on the existing data volume, not just a new tag.
+    image: postgres:18.7-alpine
     restart: unless-stopped
     environment:
       POSTGRES_USER: ${POSTGRES_USER:-homeloom}

@@ -86,6 +86,10 @@ updates:
     commit-message:
       prefix: chore
       include: scope
+    # PostgreSQL 19 needs pg_upgrade on the existing data volume; handle major upgrades by hand.
+    ignore:
+      - dependency-name: postgres
+        update-types: ["version-update:semver-major"]
 
   - package-ecosystem: github-actions
     directory: /
