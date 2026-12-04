@@ -1,5 +1,17 @@
 # Changelog
 
+## [1.4.2](https://github.com/mariusgassen/homeloom/compare/homeloom-v1.4.1...homeloom-v1.4.2) (2026-12-03)
+
+
+### Bug Fixes
+
+* **deps-dev:** bump cross-spawn from 7.0.6 to 7.1.2 in /apps/agent ([#146](https://github.com/mariusgassen/homeloom/issues/146)) ([fa926c8](https://github.com/mariusgassen/homeloom/commit/fa926c82a6e49aa2a31e86343bb3c9f413bcf662))
+* **deps-dev:** bump cross-spawn from 7.0.6 to 7.1.2 in /apps/web ([#147](https://github.com/mariusgassen/homeloom/issues/147)) ([451f92a](https://github.com/mariusgassen/homeloom/commit/451f92a2e4b1c9efadc29deffc255c0c442cc17b))
+* **deps:** bump dxflrs/garage from v2.5.0 to v2.6.0 in /apps/garage ([#140](https://github.com/mariusgassen/homeloom/issues/140)) ([5868835](https://github.com/mariusgassen/homeloom/commit/586883546537437a5e7cc6e8ac3672650d99414d))
+* **deps:** bump terser from 5.51.2 to 5.51.4 in /apps/web ([#145](https://github.com/mariusgassen/homeloom/issues/145)) ([b4f3e58](https://github.com/mariusgassen/homeloom/commit/b4f3e5806de811b7a4e6d62acb7f07a4dbc7c1f7))
+* **deps:** bump the go-modules group in /apps/api with 4 updates ([#141](https://github.com/mariusgassen/homeloom/issues/141)) ([29f14a8](https://github.com/mariusgassen/homeloom/commit/29f14a8a81a954fece529228d7d3868d1cd2e591))
+* **deps:** bump the npm group in /apps/agent with 8 updates ([#143](https://github.com/mariusgassen/homeloom/issues/143)) ([eb99e91](https://github.com/mariusgassen/homeloom/commit/eb99e914ac771d4bb0fb9d58c5d5d2bf8049f00e))
+
 ## [1.4.1](https://github.com/mariusgassen/homeloom/compare/homeloom-v1.4.0...homeloom-v1.4.1) (2026-11-27)
 
 
