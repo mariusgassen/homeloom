@@ -63,6 +63,7 @@ export function Lists() {
 
   // Shopping adds in its own field at the top, so it has no plus. A note opens on its own page.
   const add = kind ? { label: t(`entries.title.${kind}`), onClick: () => (kind === "note" ? navigate("/lists/notes/new") : setSheet({ kind })) } : undefined;
+  const noteSplit = desktop && tab === "note" && (Boolean(noteId) || (entries?.length ?? 0) > 0);
   return (
     <Screen title={t("tabs.lists")} add={add}>
       <div className="segmented" role="tablist" aria-label={t("entries.kind")}>
@@ -78,21 +79,26 @@ export function Lists() {
           {t("entries.failed")}
         </p>
       )}
-      {kind && entries?.length === 0 && (
+      {kind && entries?.length === 0 && !noteSplit && (
         <Empty title={t(`entries.empty.${kind}.title`)}>{t(`entries.empty.${kind}.body`)}</Empty>
       )}
       {entries && entries.length > 0 && tab === "reminder" && <Reminders entries={entries} household={household} me={me} onOpen={(entry) => setSheet({ entry, kind: entry.kind })} onChange={reload} />}
       {entries && entries.length > 0 && tab === "event" && <Agenda entries={entries} me={me} onOpen={(entry) => setSheet({ entry, kind: entry.kind })} onChange={reload} />}
-      {entries && entries.length > 0 && tab === "note" && (
-        desktop ? (
+      {tab === "note" && (noteSplit || (entries && entries.length > 0)) && (
+        noteSplit ? (
           <div className="split">
             <div className="split-list">
-              <Notes entries={entries} household={household} me={me} selected={noteId} onOpen={(entry) => navigate(`/lists/notes/${entry.id}`)} onChange={reload} />
+              {entries?.length === 0 && (
+                <Empty title={t("entries.empty.note.title")}>{t("entries.empty.note.body")}</Empty>
+              )}
+              {entries && entries.length > 0 && (
+                <Notes entries={entries} household={household} me={me} selected={noteId} onOpen={(entry) => navigate(`/lists/notes/${entry.id}`)} onChange={reload} />
+              )}
             </div>
             <div className="split-detail">{noteId && <NotePage key={noteId} />}</div>
           </div>
         ) : (
-          <Notes entries={entries} household={household} me={me} onOpen={(entry) => navigate(`/lists/notes/${entry.id}`)} onChange={reload} />
+          entries && entries.length > 0 && <Notes entries={entries} household={household} me={me} onOpen={(entry) => navigate(`/lists/notes/${entry.id}`)} onChange={reload} />
         )
       )}
       {sheet && (
