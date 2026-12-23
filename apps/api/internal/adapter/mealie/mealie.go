@@ -236,7 +236,7 @@ func (c *Client) Recipe(ctx context.Context, slug string) (domain.Recipe, error)
 		}
 	}
 	if group := c.group(ctx); group != "" && c.web != nil {
-		out.URL = c.web.JoinPath("g", group, "r", r.Slug).String()
+		out.URL = c.web.JoinPath("g", url.PathEscape(group), "r", url.PathEscape(r.Slug)).String()
 	}
 	return out, nil
 }
