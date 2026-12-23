@@ -13,7 +13,7 @@ RUN printf 'package main\n\nimport (\n\t_ "time/tzdata"\n\n\tcaddycmd "github.co
   go get \
     github.com/caddyserver/caddy/v2@v2.11.9 \
     github.com/klauspost/compress@v1.20.5 \
-    golang.org/x/net@v0.63.0 \
+    golang.org/x/net@v0.65.0 \
     go.opentelemetry.io/otel@v1.47.0 \
     go.opentelemetry.io/otel/sdk@v1.47.0 \
     go.opentelemetry.io/otel/sdk/log@v1.47.0 \
