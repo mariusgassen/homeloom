@@ -84,7 +84,7 @@ func (c *Client) Exchange(ctx context.Context, code string) (string, error) {
 
 func (c *Client) Revoke(ctx context.Context, refreshToken string) error {
 	c.forget(refreshToken)
-	req, err := c.form(ctx, "/auth/revoke", url.Values{"token": {refreshToken}})
+	req, err := c.form(ctx, c.base.JoinPath("/auth/revoke"), url.Values{"token": {refreshToken}})
 	if err != nil {
 		return err
 	}
@@ -127,7 +127,7 @@ func (c *Client) forget(refreshToken string) {
 // token calls the token endpoint. A rejected code or refresh token is domain.ErrUnauthenticated.
 func (c *Client) token(ctx context.Context, form url.Values) (tokens, error) {
 	form.Set("client_id", c.clientID)
-	req, err := c.form(ctx, "/auth/token", form)
+	req, err := c.form(ctx, c.base.JoinPath("/auth/token"), form)
 	if err != nil {
 		return tokens{}, err
 	}
@@ -149,8 +149,8 @@ func (c *Client) token(ctx context.Context, form url.Values) (tokens, error) {
 	return t, nil
 }
 
-func (c *Client) form(ctx context.Context, path string, form url.Values) (*http.Request, error) {
-	req, err := http.NewRequestWithContext(ctx, http.MethodPost, c.base.JoinPath(path).String(), strings.NewReader(form.Encode()))
+func (c *Client) form(ctx context.Context, endpoint *url.URL, form url.Values) (*http.Request, error) {
+	req, err := http.NewRequestWithContext(ctx, http.MethodPost, endpoint.String(), strings.NewReader(form.Encode()))
 	if err != nil {
 		return nil, err
 	}
@@ -201,7 +201,7 @@ var (
 
 func (c *Client) Devices(ctx context.Context, refreshToken string) (domain.Devices, error) {
 	var states []state
-	if err := c.do(ctx, refreshToken, http.MethodGet, "/api/states", nil, &states); err != nil {
+	if err := c.do(ctx, refreshToken, http.MethodGet, c.base.JoinPath("/api/states"), nil, &states); err != nil {
 		return domain.Devices{}, err
 	}
 	// A group helper stands for its members, so they are left out. Scenes list entities too,
@@ -247,7 +247,7 @@ func (c *Client) ActivateScene(ctx context.Context, refreshToken, id string) err
 	if !strings.HasPrefix(id, "scene.") {
 		return fmt.Errorf("%w: %s is not a scene", domain.ErrNotFound, id)
 	}
-	return c.do(ctx, refreshToken, http.MethodPost, "/api/services/scene/turn_on", map[string]string{"entity_id": id}, nil)
+	return c.do(ctx, refreshToken, http.MethodPost, c.base.JoinPath("/api/services/scene/turn_on"), map[string]string{"entity_id": id}, nil)
 }
 
 // ToggleLight reads the light and asks for the opposite state, so the answer doesn't depend on
@@ -257,14 +257,14 @@ func (c *Client) ToggleLight(ctx context.Context, refreshToken, id string) (doma
 		return domain.Light{}, fmt.Errorf("%w: %s is not a light", domain.ErrNotFound, id)
 	}
 	var s state
-	if err := c.do(ctx, refreshToken, http.MethodGet, "/api/states/"+url.PathEscape(id), nil, &s); err != nil {
+	if err := c.do(ctx, refreshToken, http.MethodGet, c.base.JoinPath("api", "states", url.PathEscape(id)), nil, &s); err != nil {
 		return domain.Light{}, err
 	}
 	service := "turn_on"
 	if s.State == "on" {
 		service = "turn_off"
 	}
-	if err := c.do(ctx, refreshToken, http.MethodPost, "/api/services/light/"+service, map[string]string{"entity_id": id}, nil); err != nil {
+	if err := c.do(ctx, refreshToken, http.MethodPost, c.base.JoinPath("api", "services", "light", url.PathEscape(service)), map[string]string{"entity_id": id}, nil); err != nil {
 		return domain.Light{}, err
 	}
 	return domain.Light{ID: id, Name: s.name(), On: service == "turn_on"}, nil
@@ -273,7 +273,7 @@ func (c *Client) ToggleLight(ctx context.Context, refreshToken, id string) (doma
 // do sends one request as the person behind refreshToken. Home Assistant being down or slow is
 // domain.ErrUnavailable, and so is a refused access token (the next call gets a fresh one); a
 // 404 is domain.ErrNotFound.
-func (c *Client) do(ctx context.Context, refreshToken, method, path string, body, out any) error {
+func (c *Client) do(ctx context.Context, refreshToken, method string, endpoint *url.URL, body, out any) error {
 	access, err := c.accessFor(ctx, refreshToken)
 	if err != nil {
 		return err
@@ -286,7 +286,7 @@ func (c *Client) do(ctx context.Context, refreshToken, method, path string, body
 		}
 		rd = bytes.NewReader(b)
 	}
-	req, err := http.NewRequestWithContext(ctx, method, c.base.JoinPath(path).String(), rd)
+	req, err := http.NewRequestWithContext(ctx, method, endpoint.String(), rd)
 	if err != nil {
 		return err
 	}
@@ -297,26 +297,26 @@ func (c *Client) do(ctx context.Context, refreshToken, method, path string, body
 	}
 	resp, err := c.http.Do(req)
 	if err != nil {
-		return fmt.Errorf("%w: home assistant %s %s: %w", domain.ErrUnavailable, method, path, err)
+		return fmt.Errorf("%w: home assistant %s %s: %w", domain.ErrUnavailable, method, endpoint.Path, err)
 	}
 	defer resp.Body.Close()
 	switch {
 	case resp.StatusCode == http.StatusNotFound:
-		return fmt.Errorf("%w: home assistant %s", domain.ErrNotFound, path)
+		return fmt.Errorf("%w: home assistant %s", domain.ErrNotFound, endpoint.Path)
 	case resp.StatusCode == http.StatusUnauthorized || resp.StatusCode == http.StatusForbidden:
 		c.forget(refreshToken)
-		return fmt.Errorf("%w: home assistant %s %s: %s", domain.ErrUnavailable, method, path, resp.Status)
+		return fmt.Errorf("%w: home assistant %s %s: %s", domain.ErrUnavailable, method, endpoint.Path, resp.Status)
 	case resp.StatusCode >= 500:
-		return fmt.Errorf("%w: home assistant %s %s: %s", domain.ErrUnavailable, method, path, resp.Status)
+		return fmt.Errorf("%w: home assistant %s %s: %s", domain.ErrUnavailable, method, endpoint.Path, resp.Status)
 	case resp.StatusCode >= 300:
 		msg, _ := io.ReadAll(io.LimitReader(resp.Body, 512))
-		return fmt.Errorf("home assistant %s %s: %s: %s", method, path, resp.Status, msg)
+		return fmt.Errorf("home assistant %s %s: %s: %s", method, endpoint.Path, resp.Status, msg)
 	}
 	if out == nil {
 		return nil
 	}
 	if err := json.NewDecoder(io.LimitReader(resp.Body, 16<<20)).Decode(out); err != nil {
-		return fmt.Errorf("%w: home assistant %s: %w", domain.ErrUnavailable, path, err)
+		return fmt.Errorf("%w: home assistant %s: %w", domain.ErrUnavailable, endpoint.Path, err)
 	}
 	return nil
 }
