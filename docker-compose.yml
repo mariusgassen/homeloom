@@ -63,7 +63,7 @@ services:
   # Voice and video calls. Signalling goes through homeloom-web on the app's domain; audio and
   # video use UDP 7882 (TCP 7881 where UDP is blocked) on the server's public IP.
   homeloom-livekit:
-    image: livekit/livekit-server:v1.14.0
+    image: livekit/livekit-server:v1.14.1
     restart: unless-stopped
     environment:
       LIVEKIT_KEYS: "${LIVEKIT_API_KEY:-homeloom}: ${LIVEKIT_API_SECRET:?set LIVEKIT_API_SECRET}"
