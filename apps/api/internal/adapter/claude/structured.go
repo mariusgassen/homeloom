@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"strings"
+	"time"
 
 	"github.com/anthropics/anthropic-sdk-go/v2"
 	"github.com/anthropics/anthropic-sdk-go/v2/option"
@@ -18,12 +19,15 @@ import (
 type structured struct {
 	client anthropic.Client
 	model  string
+	// timeout bounds one ask, retries included.
+	timeout time.Duration
 }
 
 func newStructured(apiKey, model string, opts []option.RequestOption) structured {
 	return structured{
-		client: anthropic.NewClient(append([]option.RequestOption{option.WithAPIKey(apiKey), option.WithMaxRetries(1)}, opts...)...),
-		model:  model,
+		client:  anthropic.NewClient(append([]option.RequestOption{option.WithAPIKey(apiKey), option.WithMaxRetries(1)}, opts...)...),
+		model:   model,
+		timeout: timeout,
 	}
 }
 
@@ -35,7 +39,7 @@ func (c structured) ask(ctx context.Context, system []anthropic.BetaTextBlockPar
 // answer is the text after the last tool block: citations split it into several text blocks, and the
 // model may write something before it while searching.
 func (c structured) askWith(ctx context.Context, system []anthropic.BetaTextBlockParam, user string, schema map[string]any, tools []anthropic.BetaToolUnionParam, out any) error {
-	ctx, cancel := context.WithTimeout(ctx, timeout)
+	ctx, cancel := context.WithTimeout(ctx, c.timeout)
 	defer cancel()
 
 	msg, err := c.client.Beta.Messages.New(ctx, anthropic.BetaMessageNewParams{

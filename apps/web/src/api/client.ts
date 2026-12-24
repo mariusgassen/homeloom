@@ -45,6 +45,7 @@ export type MomentFields = components["schemas"]["MomentFields"];
 export type MomentKind = components["schemas"]["MomentKind"];
 export type MomentMonth = components["schemas"]["MomentMonth"];
 export type Resurfaced = components["schemas"]["Resurfaced"];
+export type YearReview = components["schemas"]["YearReview"];
 export type ShoppingItem = components["schemas"]["ShoppingItem"];
 export type ShoppingAisle = components["schemas"]["ShoppingAisle"];
 export type Document = components["schemas"]["Document"];

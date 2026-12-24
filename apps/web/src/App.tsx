@@ -26,6 +26,7 @@ import { TripPage, Trips } from "./screens/Trips";
 import { DateNight } from "./screens/DateNight";
 import { Watch } from "./screens/Watch";
 import { WatchNight } from "./screens/WatchNight";
+import { YearReviewPage } from "./screens/YearReview";
 import { Loading, Unavailable, Welcome } from "./screens/Welcome";
 import { useSession } from "./session";
 import { useDesktop } from "./viewport";
@@ -83,6 +84,7 @@ export function App() {
               <Route path="/cook/week/shopping" element={<WeekShopping />} />
               <Route path="/cook/:slug" element={<RecipeScreen />} />
               <Route path="/us" element={<Us />} />
+              <Route path="/us/year/:year" element={<YearReviewPage />} />
               <Route path="/watch" element={<Watch />} />
               <Route path="/watch/night" element={<WatchNight />} />
               <Route path="/date-night" element={<DateNight />} />

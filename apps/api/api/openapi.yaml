@@ -1,7 +1,7 @@
 openapi: 3.0.3
 info:
   title: Homeloom API
-  version: 0.53.0
+  version: 0.54.0
   description: |
     The contract for every Homeloom client (PWA, native apps, MCP, third-party apps).
     This file is the source of truth: server code is generated from it, never the other way round.
@@ -1158,6 +1158,30 @@ paths:
           content:
             application/json:
               schema: { $ref: "#/components/schemas/Resurfaced" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "404": { $ref: "#/components/responses/NotFound" }
+
+  /v1/households/{householdId}/year-review:
+    parameters:
+      - $ref: "#/components/parameters/HouseholdId"
+    get:
+      tags: [moments]
+      operationId: getYearReview
+      summary: A look back at a finished year (members only)
+      description: |
+        The household's year from what it shared: moments and gratitude lines everyone can read.
+        Private ones, also your own, and letters that haven't opened yet are left out and not
+        counted, so every member gets the same look back. The first call for a year may take a
+        minute while the text is written; it is then kept until one of its moments changes.
+      parameters:
+        - { name: year, in: query, required: false, schema: { type: integer, minimum: 2000, maximum: 9999 }, description: A year that is over; last year when absent. }
+      responses:
+        "200":
+          description: The look back.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/YearReview" }
+        "400": { $ref: "#/components/responses/BadRequest" }
         "401": { $ref: "#/components/responses/Unauthorized" }
         "404": { $ref: "#/components/responses/NotFound" }
 
@@ -4059,6 +4083,26 @@ components:
           type: array
           items: { $ref: "#/components/schemas/Moment" }
         gratitude: { $ref: "#/components/schemas/Moment" }
+        yearReview: { type: integer, description: "In January, last year, if there is something to look back on; see getYearReview." }
+
+    YearReview:
+      type: object
+      required: [year, moments, thanks, quiet, highlights, gratitude]
+      properties:
+        year: { type: integer }
+        moments: { type: integer, description: How many moments the household shared. }
+        thanks: { type: integer, description: How many gratitude lines the household shared. }
+        quiet: { type: boolean, description: True when there is too little for a written look back. }
+        busiestMonth: { $ref: "#/components/schemas/Month", description: "The month with the most of both; absent when quiet." }
+        text: { type: string, description: "The look back in the request's language, paragraphs separated by a blank line. Absent when quiet, or when no LLM is set up or it can't be reached; clients then tell the year from the other fields." }
+        highlights:
+          type: array
+          description: A few moments from across the year, oldest first.
+          items: { $ref: "#/components/schemas/Moment" }
+        gratitude:
+          type: array
+          description: A few gratitude lines, oldest first.
+          items: { $ref: "#/components/schemas/Moment" }
 
     CalendarFeedState:
       type: object

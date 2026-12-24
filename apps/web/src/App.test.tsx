@@ -419,6 +419,77 @@ function isoDay(offset = 0) {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 }
 
+const shared = (id: number, fields: object) => ({
+  id: `99999999-9999-4999-8999-99999999999${id}`, kind: "moment", authorId: jo.id, visibility: "shared", sealed: false,
+  createdAt: "2026-10-01T08:00:00Z", updatedAt: "2026-10-01T08:00:00Z", ...fields,
+});
+const lookBack = {
+  year: 2026, moments: 12, thanks: 30, quiet: false, busiestMonth: "2026-08",
+  highlights: [shared(1, { day: "2026-02-03", text: "Snow in the park" }), shared(2, { day: "2026-08-02", text: "Lake day", photoUrl: "/v1/moments/x/photo?v=1" })],
+  gratitude: [shared(3, { kind: "gratitude", authorId: marius.id, day: "2026-09-01", text: "The soup" })],
+};
+const yearReview = (body: () => object, status = 200) => at("GET", `/v1/households/${home.id}/year-review`, () => json(body(), status));
+
+test("in January the timeline leads to last year's written look back", async () => {
+  const calls = serve(
+    ...signedIn(),
+    at("GET", `/v1/households/${home.id}/moments`, () => json({ month: isoDay().slice(0, 7), moments: [] })),
+    at("GET", `/v1/households/${home.id}/moments/resurfaced`, () => json({ onThisDay: [], yearReview: 2026 })),
+    yearReview(() => ({ ...lookBack, text: "It began with snow.\n\nThen came the lake." })),
+  );
+  renderApp("/us");
+  await userEvent.click(await screen.findByRole("link", { name: /Your year 2026/ }));
+  expect(await screen.findByText("It began with snow.")).toBeInTheDocument();
+  expect(screen.getByText("Then came the lake.")).toBeInTheDocument();
+  expect(screen.getByText("Jo · August 2")).toBeInTheDocument();
+  expect(screen.getByText("The soup")).toBeInTheDocument();
+  expect(screen.queryByText(/The fullest month/)).not.toBeInTheDocument();
+  expect(new URL(calls.find((c) => c.url.includes("year-review"))?.url ?? "").searchParams.get("year")).toBe("2026");
+});
+
+test("the December of a finished year leads to its look back", async () => {
+  serve(
+    ...signedIn(),
+    at("GET", `/v1/households/${home.id}/moments`, () => json({ month: "2025-12", moments: [shared(1, { day: "2025-12-24", text: "Candles" })] })),
+    at("GET", `/v1/households/${home.id}/moments/resurfaced`, () => json({ onThisDay: [] })),
+  );
+  renderApp("/us?month=2025-12");
+  expect(await screen.findByRole("link", { name: "Look back at your 2025" })).toHaveAttribute("href", "/us/year/2025");
+});
+
+test("without an LLM the look back tells the year from its numbers and quotes", async () => {
+  serve(...signedIn(), yearReview(() => lookBack));
+  const { unmount } = renderApp("/us/year/2026");
+  expect(await screen.findByText("In 2026 you kept 12 moments and wrote 30 thank-yous. The fullest month was August.")).toBeInTheDocument();
+  expect(screen.getByText("There was February 3: “Snow in the park”")).toBeInTheDocument();
+  expect(screen.getByText("And August 2: “Lake day”")).toBeInTheDocument();
+  expect(screen.getByText("And a thank-you from Marius on September 1: “The soup”")).toBeInTheDocument();
+  unmount();
+
+  await i18n.changeLanguage("de");
+  renderApp("/us/year/2026");
+  expect(await screen.findByText("2026 habt ihr 12 Momente festgehalten und 30× Danke gesagt. Am meisten los war im August.")).toBeInTheDocument();
+});
+
+test("a year with little or nothing in it says so", async () => {
+  let review: object = { ...lookBack, moments: 1, thanks: 0, quiet: true, busiestMonth: undefined, highlights: [lookBack.highlights[1]], gratitude: [] };
+  serve(...signedIn(), yearReview(() => review));
+  const { unmount } = renderApp("/us/year/2026");
+  expect(await screen.findByText("There isn't much here from 2026 yet, but it's yours.")).toBeInTheDocument();
+  expect(screen.getByText("Lake day")).toBeInTheDocument();
+  unmount();
+
+  review = { ...lookBack, moments: 0, thanks: 0, quiet: true, busiestMonth: undefined, highlights: [], gratitude: [] };
+  renderApp("/us/year/2026");
+  expect(await screen.findByText("Nothing to tell from 2026")).toBeInTheDocument();
+});
+
+test("a year that isn't over shows the API's reason", async () => {
+  serve(...signedIn(), yearReview(() => ({ code: "invalid", message: "That doesn't work." }), 400));
+  renderApp("/us/year/2090");
+  expect(await screen.findByText("That doesn't work.")).toBeInTheDocument();
+});
+
 test("the timeline shows the month, brings back a year ago and keeps today's line", async () => {
   const month = isoDay().slice(0, 7);
   const moment = (id: string, fields: object) => ({

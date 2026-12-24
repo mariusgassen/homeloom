@@ -105,6 +105,8 @@
   "push.watch_tonight.title": "{name} picked something for tonight",
   "push.watch_match.body": "{title}",
   "push.watch_match.title": "You both want to watch this",
+  "push.year_review.body": "Your look back is ready. Get cosy and read it together.",
+  "push.year_review.title": "Your year {year}",
   "shopping.list": "Shopping list",
   "voice.preview": "Hi, I'm Homeloom. This is how I'll sound when we talk.",
   "error.invalid_video": "Pick an MP4 or MOV video of at most {max} MB.",

@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"net/http"
 	"net/http/httptest"
 	"net/url"
@@ -412,6 +413,32 @@ func TestMomentsFlow(t *testing.T) {
 	}
 	if code, _ := do(t, h, "DELETE", "/v1/moments/"+trip["id"].(string), "token-alice", ""); code != 204 {
 		t.Fatalf("delete: %d", code)
+	}
+}
+
+func TestYearReviewFlow(t *testing.T) {
+	h := newServer(t)
+	_, created := do(t, h, "POST", "/v1/households", "token-alice", `{"name":"Home"}`)
+	review := "/v1/households/" + created["id"].(string) + "/year-review"
+	last := time.Now().UTC().Year() - 1
+	for _, visibility := range []string{"shared", "private"} {
+		body := fmt.Sprintf(`{"kind":"moment","text":"Lake %s","day":"%d-08-02","visibility":%q}`, visibility, last, visibility)
+		if code, res := do(t, h, "POST", "/v1/households/"+created["id"].(string)+"/moments", "token-alice", body); code != 201 {
+			t.Fatalf("create: %d %v", code, res)
+		}
+	}
+
+	code, body := do(t, h, "GET", review, "token-alice", "")
+	highlights, _ := body["highlights"].([]any)
+	if code != 200 || body["year"] != float64(last) || body["moments"] != 1.0 || body["quiet"] != true || body["text"] != nil ||
+		body["busiestMonth"] != nil || len(highlights) != 1 || highlights[0].(map[string]any)["text"] != "Lake shared" {
+		t.Fatalf("review: %d %v", code, body)
+	}
+	if code, body := do(t, h, "GET", fmt.Sprintf("%s?year=%d", review, last+1), "token-alice", ""); code != 400 || body["code"] != "invalid" {
+		t.Fatalf("a year that isn't over: %d %v", code, body)
+	}
+	if code, _ := do(t, h, "GET", review, "token-bob", ""); code != 404 {
+		t.Fatalf("non-member: %d", code)
 	}
 }
 
