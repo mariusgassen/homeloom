@@ -490,3 +490,11 @@ type WishVote struct {
 	UserID uuid.UUID
 	Hearts int32
 }
+
+type YearReview struct {
+	HouseholdID uuid.UUID
+	Year        int32
+	Lang        string
+	Fingerprint string
+	Text        string
+}

@@ -141,6 +141,7 @@ func run() error {
 	var muse port.Muse
 	var critic port.Critic
 	var planner port.Planner
+	var chronicler port.Chronicler
 	var llm port.Assistant
 	if cfg.AnthropicAPIKey != "" {
 		chef = claude.NewChef(cfg.AnthropicAPIKey, cfg.LLMModel)
@@ -148,6 +149,7 @@ func run() error {
 		muse = claude.NewMuse(cfg.AnthropicAPIKey, cfg.LLMModel)
 		critic = claude.NewCritic(cfg.AnthropicAPIKey, cfg.LLMModel)
 		planner = claude.NewPlanner(cfg.AnthropicAPIKey, cfg.LLMModel)
+		chronicler = claude.NewChronicler(cfg.AnthropicAPIKey, cfg.LLMModel)
 		llm = claude.NewAssistant(cfg.AnthropicAPIKey, cfg.LLMModel)
 	}
 	// Tokens from signing in to Home Assistant or Plex are sealed with HOMELOOM_SECRET_KEY.
@@ -217,7 +219,7 @@ func run() error {
 		wishes.WithPhotos(bucket)
 	}
 	go notifyDue(ctx, entries)
-	moments := service.NewMoments(store, store, store, push, cfg.TimeZone)
+	moments := service.NewMoments(store, store, store, push, cfg.TimeZone).WithChronicler(store, chronicler)
 	if bucket != nil {
 		moments.WithPhotos(bucket).WithVideos(bucket)
 	}

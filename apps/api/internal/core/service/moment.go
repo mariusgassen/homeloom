@@ -30,8 +30,10 @@ const (
 	// gratitudeChance is how likely a past line comes back to each person on a given evening.
 	gratitudeChance = 1.0 / 3
 	// The local hours from which the daily notifications go out: this day in earlier years in the
-	// morning, last month on the evening of the 1st, a past gratitude line later that evening.
+	// morning, last year's look back late on New Year's morning, last month on the evening of the
+	// 1st, a past gratitude line later that evening.
 	onThisDayHour = 9
+	reviewHour    = 11
 	monthHour     = 19
 	gratitudeHour = 20
 )
@@ -50,6 +52,9 @@ type Moments struct {
 	photos port.PhotoStore
 	// videos is where videos go; without it moments have none.
 	videos port.VideoStore
+	// reviews and chronicler write the look back at a year; without them it has no written text.
+	reviews    port.YearReviewRepository
+	chronicler port.Chronicler
 }
 
 // NewMoments counts days in loc, the household's time zone.
@@ -67,6 +72,12 @@ func (s *Moments) WithPhotos(photos port.PhotoStore) *Moments {
 // WithVideos lets moments have videos, kept in videos.
 func (s *Moments) WithVideos(videos port.VideoStore) *Moments {
 	s.videos = videos
+	return s
+}
+
+// WithChronicler has the look back at a year written by chronicler and kept in reviews.
+func (s *Moments) WithChronicler(reviews port.YearReviewRepository, chronicler port.Chronicler) *Moments {
+	s.reviews, s.chronicler = reviews, chronicler
 	return s
 }
 
@@ -412,7 +423,7 @@ func (c *capped) Read(p []byte) (int, error) {
 }
 
 // NotifyDaily sends the day's notifications once they are due: this day in earlier years, last
-// month's look back on the 1st, and now and then a past gratitude line. It is meant to run every
+// year's look back at New Year, last month's on the 1st, and now and then a past gratitude line. It is meant to run every
 // minute or so; each goes out once per day, also with several API instances.
 func (s *Moments) NotifyDaily(ctx context.Context) error {
 	now := s.now().In(s.loc)
@@ -420,6 +431,11 @@ func (s *Moments) NotifyDaily(ctx context.Context) error {
 	var errs []error
 	if now.Hour() >= onThisDayHour {
 		errs = append(errs, s.daily(ctx, "on-this-day", today, s.notifyOnThisDay))
+	}
+	if now.YearDay() <= reviewDays && now.Hour() >= reviewHour {
+		// Claimed for New Year's Day, so it goes out once, also if the API was down that day.
+		newYear := time.Date(now.Year(), 1, 1, 0, 0, 0, 0, time.UTC)
+		errs = append(errs, s.daily(ctx, "year-review", newYear, s.notifyYearReview))
 	}
 	if now.Day() == 1 && now.Hour() >= monthHour {
 		errs = append(errs, s.daily(ctx, "last-month", today, s.notifyLastMonth))

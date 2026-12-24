@@ -27,7 +27,7 @@ import { Screen } from "./Screen";
 import { Gratitude, Timeline, usePeople } from "./Timeline";
 import { usePickedBy, useTonight } from "./Watch";
 
-function useHome() {
+export function useHome() {
   const { session } = useSession();
   if (session.state !== "signedIn" || !session.household) throw new Error("tab without a household");
   return { me: session.user, household: session.household };

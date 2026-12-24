@@ -148,6 +148,8 @@ var serviceToolCoverage = map[string]string{ //nolint:gosec // method names in p
 	"MomentService.Update":      "-: editing past moments is done in the app",
 	"MomentService.Delete":      "-: assistant never deletes",
 	"MomentService.Resurfaced":  "-: Today tab resurfacing widget",
+	"MomentService.YearReview":  "-: server-side LLM text; MCP clients read the months via list_moments",
+	"MomentService.ReviewYear":  "-: Us tab resurfacing widget",
 	"MomentService.SetPhoto":    "-: binary photo upload",
 	"MomentService.Photo":       "-: binary photo download",
 	"MomentService.DeletePhoto": "-: assistant never deletes",

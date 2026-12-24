@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from "react";
 import { useTranslation } from "react-i18next";
+import { Link } from "react-router";
 import { api, type HouseholdDetail, type Moment, type MomentMonth, type User } from "../api/client";
 import { dayOf, today, useAutoplay, useResurfaced, useTimeline } from "../moments";
 import { Button } from "../ui/Button";
@@ -29,6 +30,13 @@ export function Timeline({ household, me, month, onOpen }: {
 
   return (
     <>
+      {resurfaced?.yearReview && (
+        <Link to={`/us/year/${resurfaced.yearReview}`} className="card-link">
+          <Card eyebrow={<span>{t("yearReview.eyebrow")}</span>} title={t("yearReview.title", { year: resurfaced.yearReview })}>
+            {t("yearReview.card")}
+          </Card>
+        </Link>
+      )}
       {resurfaced?.onThisDay.map((m) => (
         <article className="hl-card" key={m.id}>
           <div className="hl-eyebrow">{t("moments.onThisDay", { year: dayOf(m).getFullYear() })}</div>
@@ -62,7 +70,7 @@ export function Timeline({ household, me, month, onOpen }: {
         </p>
       )}
       {months?.length === 1 && months[0]?.moments.length === 0 && !earlier && <Empty title={t("moments.empty.title")}>{t("moments.empty.body")}</Empty>}
-      {months?.map((mm) => <Month key={mm.month} month={mm} me={me} people={people} onOpen={onOpen} />)}
+      {months?.map((mm) => <Month key={mm.month} month={mm} me={me} people={people} featured={resurfaced?.yearReview} onOpen={onOpen} />)}
       {earlier && (
         <Button variant="secondary" block onClick={loadEarlier}>
           {t("moments.earlier")}
@@ -167,8 +175,15 @@ export function Gratitude({ householdId, me, lines, people, onSaved }: {
   );
 }
 
-// A month: its name and counts, then its moments, with each run of gratitude lines as one list.
-function Month({ month, me, people, onOpen }: { month: MomentMonth; me: User; people: People; onOpen: (m: Moment) => void }) {
+// A month: its name and counts, then its moments, with each run of gratitude lines as one list. The
+// December of a finished year leads to its look back, unless that is featured at the top already.
+function Month({ month, me, people, featured, onOpen }: {
+  month: MomentMonth;
+  me: User;
+  people: People;
+  featured?: number;
+  onOpen: (m: Moment) => void;
+}) {
   const { t, i18n } = useTranslation();
   const day = useDayFormat();
   const [y, mo] = month.month.split("-").map(Number);
@@ -176,6 +191,8 @@ function Month({ month, me, people, onOpen }: { month: MomentMonth; me: User; pe
   const moments = month.moments.filter((m) => m.kind === "moment").length;
   const thanks = month.moments.length - moments;
   if (month.moments.length === 0) return null;
+
+  const review = mo === 12 && y !== undefined && y !== featured && y < new Date().getFullYear() && month.moments.some((m) => m.visibility === "shared");
 
   const runs: Moment[][] = [];
   for (const m of month.moments) {
@@ -190,6 +207,11 @@ function Month({ month, me, people, onOpen }: { month: MomentMonth; me: User; pe
         <h2 className="label group-title">{title}</h2>
         <span className="caption muted">{counts}</span>
       </div>
+      {review && (
+        <Link to={`/us/year/${y}`} className="card-link hl-list">
+          <ListRow title={t("yearReview.link", { year: y })} trailing={<Icon name="chevron" size="sm" />} />
+        </Link>
+      )}
       {runs.map((run) =>
         run[0]?.kind === "gratitude" ? (
           <div className="hl-list" key={run[0].id}>
@@ -294,7 +316,7 @@ function MomentCard({ moment: m, me, people, onOpen }: { moment: Moment; me: Use
 const reactionKey = (m: Moment) => (m.reactions ?? []).map((r) => r.userId + r.emoji).join();
 
 // A moment's video, playing by itself or not as set on this device.
-function MomentVideo({ src }: { src: string }) {
+export function MomentVideo({ src }: { src: string }) {
   const [autoplay] = useAutoplay();
   return <Video src={src} autoplay={autoplay} />;
 }

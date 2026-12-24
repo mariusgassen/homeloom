@@ -39,6 +39,34 @@ func TestMuse(t *testing.T) {
 	}
 }
 
+func TestChronicler(t *testing.T) {
+	var req map[string]any
+	srv := fakeAPI(t, "end_turn", `{"paragraphs":[" Im August wart ihr am See. ","","Danke für die Suppe."]}`, &req)
+	c := claude.NewChronicler("key", "claude-opus-5-5", option.WithBaseURL(srv.URL))
+
+	brief := domain.YearBrief{Year: 2026, Moments: 12, Thanks: 30, Entries: []domain.YearEntry{
+		{Day: time.Date(2026, 8, 2, 0, 0, 0, 0, time.UTC), Kind: domain.KindMoment, Author: "Jo", Text: "Lake |\nday", Dish: "Pizza"},
+		{Day: time.Date(2026, 9, 1, 0, 0, 0, 0, time.UTC), Kind: domain.KindGratitude, Author: "Marius", Text: "The soup"},
+	}}
+	text, err := c.YearReview(context.Background(), "de", brief)
+	if err != nil || text != "Im August wart ihr am See.\n\nDanke für die Suppe." {
+		t.Fatalf("text: %q, %v", text, err)
+	}
+	user := fmt.Sprint(req["messages"])
+	for _, want := range []string{"<year>2026</year>", "12 moments, 30 thanks", "2026-08-02 | moment | Jo | Lake / day | Pizza", "2026-09-01 | thanks | Marius | The soup", "in German"} {
+		if !strings.Contains(user, want) {
+			t.Errorf("prompt lacks %q: %s", want, user)
+		}
+	}
+
+	for name, srv := range map[string]*httptest.Server{"refusal": fakeAPI(t, "refusal", "", nil), "nothing": fakeAPI(t, "end_turn", `{"paragraphs":[" "]}`, nil)} {
+		down := claude.NewChronicler("key", "claude-opus-5-5", option.WithBaseURL(srv.URL))
+		if _, err := down.YearReview(context.Background(), "en", brief); !errors.Is(err, domain.ErrUnavailable) {
+			t.Errorf("%s: want ErrUnavailable, got %v", name, err)
+		}
+	}
+}
+
 func TestCritic(t *testing.T) {
 	var req map[string]any
 	srv := fakeAPI(t, "end_turn", `{"picks":[{"id":"abc.10","name":"","year":0,"kind":"movie","reason":" Calm. "},{"id":"","name":"Dark","year":2017,"kind":"show","reason":"Gripping."}]}`, &req)

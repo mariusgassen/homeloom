@@ -154,6 +154,30 @@
     "tabs": { "moments": "Moments", "questions": "Questions", "together": "Together", "gifts": "Gifts" },
     "alone": { "title": "It takes two", "body": "Invite your partner first." }
   },
+  "yearReview": {
+    "title": "Your year {{year}}",
+    "eyebrow": "Year in review",
+    "card": "Look back at your moments and thank-yous.",
+    "link": "Look back at your {{year}}",
+    "writing": "Homeloom is leafing through your year. The first time takes up to a minute.",
+    "plain": {
+      "both": "In {{year}} you kept {{moments}} and wrote {{thanks}}.",
+      "moments": "In {{year}} you kept {{moments}}.",
+      "thanks": "In {{year}} you wrote {{thanks}}.",
+      "busiest": "The fullest month was {{month}}.",
+      "first": "There was {{date}}: “{{text}}”",
+      "last": "And {{date}}: “{{text}}”",
+      "gratitude": "And a thank-you from {{name}} on {{date}}: “{{text}}”"
+    },
+    "quiet": "There isn't much here from {{year}} yet, but it's yours.",
+    "highlights": "From your moments",
+    "gratitude": "What you were grateful for",
+    "privacy": "Only from what you shared. Private things and anything still sealed are left out.",
+    "empty": {
+      "title": "Nothing to tell from {{year}}",
+      "body": "Share moments or a line of thanks, and you'll look back on them at New Year."
+    }
+  },
   "moments": {
     "react": "React",
     "add": "Keep a moment", "new": "New moment", "edit": "Moment",

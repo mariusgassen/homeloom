@@ -259,6 +259,10 @@ button.form-row { cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .moment-photo-actions { display: flex; align-items: center; gap: var(--space-2); }
 .moment-photo-actions label { cursor: pointer; }
 .moment-dish { display: inline-flex; align-items: center; gap: var(--space-1); color: var(--spruce); font: 600 13px/18px var(--font-text); }
+.review-text { display: flex; flex-direction: column; gap: var(--space-4); }
+.review-text p, .review-line { margin: 0; overflow-wrap: anywhere; }
+.review-text .hl-weave { width: 64px; }
+.review-line { font: 400 17px/24px var(--font-text); white-space: pre-wrap; }
 .recap-year { display: flex; align-items: center; justify-content: space-between; }
 .recap-prev { display: inline-flex; transform: rotate(180deg); }
 .recap-photos { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-1); }

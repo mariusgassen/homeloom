@@ -107,6 +107,12 @@ type MomentService interface {
 	// Resurfaced returns what the actor can see from this day in earlier years, and one older
 	// gratitude line at random (nil when there is none).
 	Resurfaced(ctx context.Context, actor domain.User, householdID uuid.UUID) ([]domain.Moment, *domain.Moment, error)
+	// YearReview looks back at a finished year (last year when it is 0) from what the household
+	// shared, written in lang. It is domain.ErrInvalid for a year that isn't over.
+	YearReview(ctx context.Context, actor domain.User, householdID uuid.UUID, year int, lang string) (domain.YearReview, error)
+	// ReviewYear returns the year to look back on now: last year, in January, if the household
+	// shared anything in it; else 0.
+	ReviewYear(ctx context.Context, actor domain.User, householdID uuid.UUID) (int, error)
 	SetPhoto(ctx context.Context, actor domain.User, id uuid.UUID, p domain.Photo) (domain.Moment, error)
 	// Photo returns domain.ErrNotFound unless the actor can see the moment and its photo.
 	Photo(ctx context.Context, actor domain.User, id uuid.UUID) (domain.Photo, error)

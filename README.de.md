@@ -49,6 +49,10 @@ Unter Wir › Filme & Serien meldet ihr euch jeweils mit eurem eigenen Plex-Kont
 
 Jeden Morgen ab 7:00 bekommt ihr beide eine Mitteilung mit dem Wetter des Tages, den Plänen für heute und dem, was ansteht. Für das Wetter braucht es euren Ort: Wähle ihn in den Einstellungen; ohne ihn lässt der Überblick das Wetter weg. Schaltest du dort *Mein Standort fürs Wetter* ein, kommt dein Wetter von dort, wo dein Handy gerade ist (gemerkt wird nur die letzte ungefähre Position samt Ortsname, und nur solange sie frisch ist); der Ort des Haushalts bleibt der Ersatz. Steht nichts an, gibt es keine Mitteilung.
 
+## Jahresrückblick
+
+Am Neujahrsmorgen sagt Homeloom euch beiden, dass euer Jahr bereit ist: ein geschriebener Blick zurück auf die Momente und Danke-Zeilen, die ihr geteilt habt, mit ein paar davon darunter. Den ganzen Januar steht er oben unter Wir, danach beim Dezember des Jahres. Er entsteht nur aus dem, was ihr beide lesen könnt: Privates und noch Versiegeltes bleibt draußen, und ihr lest beide denselben Text. Mit `ANTHROPIC_API_KEY` schreibt ihn Claude, sobald ihn jemand von euch zum ersten Mal öffnet; ohne erzählt die App das Jahr aus seinen Zahlen und ein paar Zitaten.
+
 ## Date-Abend
 
 Unter Wir › Date-Abend schlägt Homeloom ein paar Abende zu Hause oder unterwegs vor, passend zu Wetter, Veranstaltungen in der Nähe, Budget und Laune. Was ihr aussucht, landet im gemeinsamen Kalender. Nötig ist nur `ANTHROPIC_API_KEY`. Gib einmal deinen Ort ein (oder lass die App deinen Standort nehmen): Das Wetter kommt von [Open-Meteo](https://open-meteo.com) (ohne Schlüssel), Veranstaltungen findet Claude per Websuche, falls sie in deinem Anthropic-Konto aktiviert ist. Ohne beides bekommt ihr trotzdem Ideen.
@@ -80,7 +84,6 @@ Homeloom wächst mit eurem gemeinsamen Alltag. Die Funktionen sind danach sortie
 - **Antworten aufheben:** eine geöffnete Frage mit einem Tipp auf euren Zeitstrahl legen.
 - **Monatsrückblick im Zeitstrahl:** ein monatlicher Rückblick auf dem „Wir“-Zeitstrahl (Dankbarkeit-Rückblicke, „Heute vor …“ und Emoji-Reaktionen sind bereits da).
 - **Gemeinsame Serien:** wie viele Tage am Stück ihr beide eine Zeile geschrieben habt, ohne schlechtes Gewissen für einen verpassten Tag.
-- **Jahresrückblick:** zu Neujahr ein geschriebener Blick zurück auf eure Momente und euer Danke.
 - **Frag nach Erinnerungen:** gezielte Erinnerungssuche auf eurem Zeitstrahl („Was haben wir letzten Mai gemacht?“).
 
 **Ausgehen und Daheimbleiben**

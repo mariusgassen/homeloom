@@ -15,6 +15,7 @@ import (
 
 	"github.com/mariusgassen/homeloom/apps/api/internal/adapter/http/oapi"
 	"github.com/mariusgassen/homeloom/apps/api/internal/core/domain"
+	"github.com/mariusgassen/homeloom/apps/api/internal/i18n"
 )
 
 // monthLayout is how the contract writes a month.
@@ -78,10 +79,46 @@ func (h *handlers) GetResurfaced(ctx context.Context, req oapi.GetResurfacedRequ
 	if err != nil {
 		return nil, err
 	}
+	year, err := h.moments.ReviewYear(ctx, u, req.HouseholdId)
+	if err != nil {
+		return nil, err
+	}
 	out := oapi.GetResurfaced200JSONResponse{OnThisDay: toMoments(ms)}
+	if year != 0 {
+		out.YearReview = &year
+	}
 	if line != nil {
 		m := toMoment(*line)
 		out.Gratitude = &m
+	}
+	return out, nil
+}
+
+func (h *handlers) GetYearReview(ctx context.Context, req oapi.GetYearReviewRequestObject) (oapi.GetYearReviewResponseObject, error) {
+	u, err := actor(ctx)
+	if err != nil {
+		return nil, err
+	}
+	year := 0
+	if req.Params.Year != nil {
+		year = *req.Params.Year
+	}
+	r, err := h.moments.YearReview(ctx, u, req.HouseholdId, year, i18n.FromContext(ctx).String())
+	switch {
+	case errors.Is(err, domain.ErrNotFound):
+		return oapi.GetYearReview404JSONResponse{NotFoundJSONResponse: notFound(ctx)}, nil
+	case errors.Is(err, domain.ErrInvalid):
+		return oapi.GetYearReview400JSONResponse{BadRequestJSONResponse: oapi.BadRequestJSONResponse(errorBody(ctx, "invalid", err.Error()))}, nil
+	case err != nil:
+		return nil, err
+	}
+	out := oapi.GetYearReview200JSONResponse{
+		Year: r.Year, Moments: r.Moments, Thanks: r.Thanks, Quiet: r.Quiet, Text: optional(r.Text),
+		Highlights: toMoments(r.Highlights), Gratitude: toMoments(r.Gratitude),
+	}
+	if !r.Busiest.IsZero() {
+		m := r.Busiest.Format(monthLayout)
+		out.BusiestMonth = &m
 	}
 	return out, nil
 }

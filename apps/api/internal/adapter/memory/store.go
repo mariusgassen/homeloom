@@ -60,6 +60,7 @@ type Store struct {
 	momentReactions map[uuid.UUID][]domain.MomentReaction
 	entryPhotos     []entryPhoto
 	jobRuns         map[string]bool
+	yearReviews     map[yearReviewKey]yearReview
 
 	voices map[uuid.UUID]domain.VoiceSettings
 
@@ -91,6 +92,7 @@ func NewStore() *Store {
 		momentPhotos:    map[uuid.UUID]domain.Photo{},
 		momentReactions: map[uuid.UUID][]domain.MomentReaction{},
 		jobRuns:         map[string]bool{},
+		yearReviews:     map[yearReviewKey]yearReview{},
 
 		voices: map[uuid.UUID]domain.VoiceSettings{},
 	}

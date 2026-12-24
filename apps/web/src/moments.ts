@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
-import { api, type Moment, type MomentMonth, type Resurfaced } from "./api/client";
+import { api, type Moment, type MomentMonth, type Resurfaced, type YearReview } from "./api/client";
 import { cached } from "./cache";
 import { useRefresh } from "./refresh";
 
@@ -59,6 +59,30 @@ export function useResurfaced(householdId: string, generation: number) {
     };
   }, [householdId, generation, refreshed, track]);
   return resurfaced;
+}
+
+// The look back at a finished year. While it loads for the first time the text may still be written,
+// which takes a while.
+export function useYearReview(householdId: string, year: number) {
+  const [review, setReview] = useState<YearReview | null>(() => cached<YearReview>(`/v1/households/${householdId}/year-review`, { year: String(year) }) ?? null);
+  const [error, setError] = useState<{ message?: string } | null>(null);
+  const { generation, track } = useRefresh();
+  useEffect(() => {
+    let current = true;
+    const request = api
+      .GET("/v1/households/{householdId}/year-review", { params: { path: { householdId }, query: { year } } })
+      .catch(() => undefined)
+      .then((res) => {
+        if (!current) return;
+        if (res?.data) setReview(res.data);
+        setError(res?.data ? null : { message: res?.error?.message });
+      });
+    track(request);
+    return () => {
+      current = false;
+    };
+  }, [householdId, year, generation, track]);
+  return { review, error };
 }
 
 // Photos are made at most this many pixels on their long side before they are sent.

@@ -189,6 +189,16 @@ type MomentRepository interface {
 	ClearMomentVideo(ctx context.Context, id uuid.UUID) error
 }
 
+// YearReviewRepository keeps the written look backs, one per household, year and language. The
+// fingerprint says which moments a text was written from.
+type YearReviewRepository interface {
+	// YearReviewText returns domain.ErrNotFound unless a text with this fingerprint is kept.
+	YearReviewText(ctx context.Context, householdID uuid.UUID, year int, lang, fingerprint string) (string, error)
+	// SaveYearReviewText replaces a text with another fingerprint. If one with this fingerprint is
+	// already kept, that one stays. It returns the text now kept.
+	SaveYearReviewText(ctx context.Context, householdID uuid.UUID, year int, lang, fingerprint, text string) (string, error)
+}
+
 // TripRepository keeps the household's trips with their options, votes and packing lists. Calls
 // that name a trip or one of its parts return domain.ErrNotFound when it isn't in the household.
 type TripRepository interface {
@@ -410,6 +420,13 @@ type Muse interface {
 	// spirit of one of themes and unlike any of recent. It returns domain.ErrUnavailable when the
 	// LLM can't be asked.
 	Questions(ctx context.Context, lang string, themes, recent []string, n int) ([]string, error)
+}
+
+// Chronicler is the LLM writing the household's look back at a year.
+type Chronicler interface {
+	// YearReview writes a few paragraphs, separated by blank lines, in the language given as a
+	// BCP 47 tag. It returns domain.ErrUnavailable when the LLM can't be asked.
+	YearReview(ctx context.Context, lang string, b domain.YearBrief) (string, error)
 }
 
 // Weather forecasts the weather for a place.

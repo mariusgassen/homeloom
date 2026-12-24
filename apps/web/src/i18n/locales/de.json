@@ -154,6 +154,30 @@
     "tabs": { "moments": "Momente", "questions": "Fragen", "together": "Zu zweit", "gifts": "Geschenke" },
     "alone": { "title": "Zu zweit geht's besser", "body": "Lade zuerst deinen Schatz ein." }
   },
+  "yearReview": {
+    "title": "Euer Jahr {{year}}",
+    "eyebrow": "Jahresrückblick",
+    "card": "Schaut zurück auf eure Momente und euer Danke.",
+    "link": "Euer Jahr {{year}} im Rückblick",
+    "writing": "Homeloom blättert durch euer Jahr. Beim ersten Mal dauert das bis zu einer Minute.",
+    "plain": {
+      "both": "{{year}} habt ihr {{moments}} festgehalten und {{thanks}} gesagt.",
+      "moments": "{{year}} habt ihr {{moments}} festgehalten.",
+      "thanks": "{{year}} habt ihr {{thanks}} gesagt.",
+      "busiest": "Am meisten los war im {{month}}.",
+      "first": "Da war der {{date}}: „{{text}}“",
+      "last": "Und der {{date}}: „{{text}}“",
+      "gratitude": "Und ein Danke von {{name}} am {{date}}: „{{text}}“"
+    },
+    "quiet": "Von {{year}} steht hier noch nicht viel, aber das gehört euch.",
+    "highlights": "Aus euren Momenten",
+    "gratitude": "Wofür ihr dankbar wart",
+    "privacy": "Nur aus dem, was ihr geteilt habt. Privates und noch Versiegeltes fehlt hier.",
+    "empty": {
+      "title": "Von {{year}} gibt es hier nichts zu erzählen",
+      "body": "Teilt Momente oder eine Zeile Danke, dann schaut ihr zu Neujahr darauf zurück."
+    }
+  },
   "moments": {
     "react": "Reagieren",
     "add": "Moment festhalten", "new": "Neuer Moment", "edit": "Moment",

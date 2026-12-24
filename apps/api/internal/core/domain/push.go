@@ -68,6 +68,7 @@ var pushTopicByKey = map[string]PushTopic{
 	"push.moment_reaction":    PushTopicUs,
 	"push.on_this_day":        PushTopicUs,
 	"push.last_month":         PushTopicUs,
+	"push.year_review":        PushTopicUs,
 	"push.watch_match":        PushTopicWatch,
 	"push.watch_tonight":      PushTopicWatch,
 	"push.briefing":           PushTopicBriefing,

@@ -869,6 +869,31 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/households/{householdId}/year-review": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                householdId: components["parameters"]["HouseholdId"];
+            };
+            cookie?: never;
+        };
+        /**
+         * A look back at a finished year (members only)
+         * @description The household's year from what it shared: moments and gratitude lines everyone can read.
+         *     Private ones, also your own, and letters that haven't opened yet are left out and not
+         *     counted, so every member gets the same look back. The first call for a year may take a
+         *     minute while the text is written; it is then kept until one of its moments changes.
+         */
+        get: operations["getYearReview"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/moments/{momentId}": {
         parameters: {
             query?: never;
@@ -3068,6 +3093,25 @@ export interface components {
         Resurfaced: {
             onThisDay: components["schemas"]["Moment"][];
             gratitude?: components["schemas"]["Moment"];
+            /** @description In January, last year, if there is something to look back on; see getYearReview. */
+            yearReview?: number;
+        };
+        YearReview: {
+            year: number;
+            /** @description How many moments the household shared. */
+            moments: number;
+            /** @description How many gratitude lines the household shared. */
+            thanks: number;
+            /** @description True when there is too little for a written look back. */
+            quiet: boolean;
+            /** @description The month with the most of both; absent when quiet. */
+            busiestMonth?: components["schemas"]["Month"];
+            /** @description The look back in the request's language, paragraphs separated by a blank line. Absent when quiet, or when no LLM is set up or it can't be reached; clients then tell the year from the other fields. */
+            text?: string;
+            /** @description A few moments from across the year, oldest first. */
+            highlights: components["schemas"]["Moment"][];
+            /** @description A few gratitude lines, oldest first. */
+            gratitude: components["schemas"]["Moment"][];
         };
         CalendarFeedState: {
             active: boolean;
@@ -5739,6 +5783,34 @@ export interface operations {
                     "application/json": components["schemas"]["Resurfaced"];
                 };
             };
+            401: components["responses"]["Unauthorized"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    getYearReview: {
+        parameters: {
+            query?: {
+                /** @description A year that is over; last year when absent. */
+                year?: number;
+            };
+            header?: never;
+            path: {
+                householdId: components["parameters"]["HouseholdId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The look back. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["YearReview"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
             401: components["responses"]["Unauthorized"];
             404: components["responses"]["NotFound"];
         };
