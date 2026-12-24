@@ -15,7 +15,10 @@
     "openapi-typescript": {
       "typescript": "$typescript"
     },
-    "@mediapipe/tasks-vision": "$@mediapipe/tasks-vision"
+    "@mediapipe/tasks-vision": "$@mediapipe/tasks-vision",
+    "workbox-build": {
+      "glob": "^15.0.1"
+    }
   },
   "dependencies": {
     "@fontsource-variable/bricolage-grotesque": "^5.3.2",
