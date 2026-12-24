@@ -11,7 +11,10 @@
     "test": "vitest run"
   },
   "overrides": {
-    "adm-zip": "^0.6.1"
+    "adm-zip": "^0.6.1",
+    "@livekit/throws-transformer": {
+      "glob": "^15.0.1"
+    }
   },
   "dependencies": {
     "@livekit/agents": "^1.12.1",
