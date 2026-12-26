@@ -1,5 +1,28 @@
 # Changelog
 
+## [1.5.0](https://github.com/mariusgassen/homeloom/compare/homeloom-v1.4.2...homeloom-v1.5.0) (2026-12-24)
+
+
+### Features
+
+* look back at your year at New Year ([#166](https://github.com/mariusgassen/homeloom/issues/166)) ([6750eef](https://github.com/mariusgassen/homeloom/commit/6750eef5b4fd2d359e6f25b60d8abb4d1766ff84))
+
+
+### Bug Fixes
+
+* **deps:** bump alpine from 3.24 to 3.25 in /apps/garage ([#150](https://github.com/mariusgassen/homeloom/issues/150)) ([107f755](https://github.com/mariusgassen/homeloom/commit/107f755b0e8e375788537f0746b90ab319dfed60))
+* **deps:** bump semver from 7.8.5 to 7.8.6 in /apps/agent ([#158](https://github.com/mariusgassen/homeloom/issues/158)) ([065e28f](https://github.com/mariusgassen/homeloom/commit/065e28fbf63225243d701eddb2ad6b64a9a56fe6))
+* **deps:** bump the go-modules group in /apps/api with 3 updates ([#160](https://github.com/mariusgassen/homeloom/issues/160)) ([c67172f](https://github.com/mariusgassen/homeloom/commit/c67172f22694dea56f249fc3456cf991612319da))
+* **deps:** bump the go-modules group in /apps/api with 5 updates ([#152](https://github.com/mariusgassen/homeloom/issues/152)) ([6df4de4](https://github.com/mariusgassen/homeloom/commit/6df4de4409eb425aa1e7c75ea3134f27dfc7fb77))
+* **deps:** bump the go-modules group in /apps/api with 7 updates ([#156](https://github.com/mariusgassen/homeloom/issues/156)) ([1ef0d1d](https://github.com/mariusgassen/homeloom/commit/1ef0d1de7f34d3b3a6e33c65b3c4663c41bf71f3))
+* **deps:** bump the npm group in /apps/agent with 5 updates ([#151](https://github.com/mariusgassen/homeloom/issues/151)) ([74fc149](https://github.com/mariusgassen/homeloom/commit/74fc149181d833f3dd8c7066f77f69f449da5770))
+* **deps:** bump the npm group in /apps/agent with 5 updates ([#161](https://github.com/mariusgassen/homeloom/issues/161)) ([2411450](https://github.com/mariusgassen/homeloom/commit/2411450031c3fa3c84a77e6fb49da8f2d5be6e57))
+* **deps:** bump the npm group in /apps/agent with 8 updates ([#155](https://github.com/mariusgassen/homeloom/issues/155)) ([619f430](https://github.com/mariusgassen/homeloom/commit/619f43004a703b1b92ae924fa4cc339a4877a8a4))
+* **deps:** bump the npm group in /apps/web with 10 updates ([#162](https://github.com/mariusgassen/homeloom/issues/162)) ([2cb9519](https://github.com/mariusgassen/homeloom/commit/2cb95193fc2b40d1c8f6d0f02e967c477888e8c9))
+* **deps:** bump the npm group in /apps/web with 12 updates ([#157](https://github.com/mariusgassen/homeloom/issues/157)) ([91aaafc](https://github.com/mariusgassen/homeloom/commit/91aaafc495b8a32d52e9d5dc930618aeb41f459f))
+* **deps:** bump the npm group in /apps/web with 9 updates ([#153](https://github.com/mariusgassen/homeloom/issues/153)) ([7f44bfa](https://github.com/mariusgassen/homeloom/commit/7f44bfa61ca1f835a50d3c34425b939080b8f820))
+* **deps:** resolve open minimatch, glob and cel-go alerts ([#165](https://github.com/mariusgassen/homeloom/issues/165)) ([49379aa](https://github.com/mariusgassen/homeloom/commit/49379aa07656bbd10db7cd4dfe3a2bac17a6e947))
+
 ## [1.4.2](https://github.com/mariusgassen/homeloom/compare/homeloom-v1.4.1...homeloom-v1.4.2) (2026-12-03)
 
 
