@@ -1,5 +1,17 @@
 # Changelog
 
+## [1.5.1](https://github.com/mariusgassen/homeloom/compare/homeloom-v1.5.0...homeloom-v1.5.1) (2026-12-31)
+
+
+### Bug Fixes
+
+* **deps-dev:** bump the npm group in /apps/agent with 2 updates ([#167](https://github.com/mariusgassen/homeloom/issues/167)) ([41c5d1f](https://github.com/mariusgassen/homeloom/commit/41c5d1fecabbcd0abafc09bf723405e96ae4ac63))
+* **deps:** bump minimatch from 11.0.22 to 11.0.31 in /apps/agent ([#171](https://github.com/mariusgassen/homeloom/issues/171)) ([58c9918](https://github.com/mariusgassen/homeloom/commit/58c99180709559671c814e5e534abe9f2c6a515f))
+* **deps:** bump minimatch from 11.0.22 to 11.0.31 in /apps/web ([#172](https://github.com/mariusgassen/homeloom/issues/172)) ([8ebf082](https://github.com/mariusgassen/homeloom/commit/8ebf0823e4d564744e50f98f1b91211c05c58ab1))
+* **deps:** bump the go-modules group in /apps/api with 5 updates ([#168](https://github.com/mariusgassen/homeloom/issues/168)) ([3441852](https://github.com/mariusgassen/homeloom/commit/3441852899aaa8f93c90b5c5b2d8fbb52016937e))
+* **deps:** bump the npm group in /apps/web with 7 updates ([#169](https://github.com/mariusgassen/homeloom/issues/169)) ([a6602cf](https://github.com/mariusgassen/homeloom/commit/a6602cfbbfc1a497e2dd946410c8b62bfaddaca4))
+* **deps:** bump ws from 8.23.1 to 8.23.4 in /apps/agent ([#174](https://github.com/mariusgassen/homeloom/issues/174)) ([9b817fc](https://github.com/mariusgassen/homeloom/commit/9b817fc1231161a9d455804d9b578c29c2727920))
+
 ## [1.5.0](https://github.com/mariusgassen/homeloom/compare/homeloom-v1.4.2...homeloom-v1.5.0) (2026-12-24)
 
 
